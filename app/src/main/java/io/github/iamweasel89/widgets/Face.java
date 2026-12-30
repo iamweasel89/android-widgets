@@ -9,18 +9,18 @@ import android.graphics.Typeface;
 
 import java.io.File;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Draws the widget: today large on the left, seven days and the month on the right, Shizuku below. Words that have no room get
+ * Draws the widget: today large on the left, seven days and the mobile month on the right; Shizuku takes a line of its own only
+ * when it has stopped. Words that have no room get
  * narrower letters, then a shorter wording written beforehand; they are never cut. Colours and sizes come from the look.
  */
 final class Face {
     private static final String FONT = "/system/fonts/RobotoFlex-Regular.ttf";
     private static final Locale RUSSIAN = Locale.forLanguageTag("ru");
-    private static final String[] DAY = {"пн", "вт", "ср", "чт", "пт", "сб", "вс"};
+    private static final String[] DAY = {"п", "в", "с", "ч", "п", "с", "в"};
     private static final int WIDEST = 100;
     private static final int NARROWEST = 25;
     // Down to here letters may be narrowed before a shorter wording is taken.
@@ -41,7 +41,7 @@ final class Face {
         ink.setTypeface(font.exists() ? Typeface.createFromFile(font) : Typeface.create("sans-serif-condensed", Typeface.BOLD));
     }
 
-    Bitmap draw(int width, int height, Traffic.Report traffic, ShizukuState shizuku, LocalTime at) {
+    Bitmap draw(int width, int height, Traffic.Report traffic, ShizukuState shizuku) {
         Bitmap page = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         canvas = new Canvas(page);
         RectF all = new RectF(0, 0, width, height);
@@ -51,13 +51,13 @@ final class Face {
         canvas.clipPath(outline);
         canvas.drawColor(look.color("role.ground"));
 
-        float strip = shizuku == ShizukuState.ABSENT ? 0 : size("strip");
+        float strip = shizuku == ShizukuState.STOPPED ? size("strip") : 0;
         float bottom = height - strip;
         float left = Math.round(width * 0.4f);
-        today(new RectF(0, 0, left, bottom), traffic, at);
+        today(new RectF(0, 0, left, bottom), traffic, shizuku);
         RectF right = new RectF(left + size("pad"), size("pad") * 0.8f, width - size("pad"), bottom - size("pad") * 0.6f);
         if (traffic.access()) {
-            float rows = size("row") * 2.5f;
+            float rows = size("row") * 1.2f;
             RectF days = new RectF(right.left, right.top, right.right, right.bottom - rows - size("gap"));
             boolean seen = days.height() >= LOWEST_WEEK * dp;
             if (seen) week(days, traffic);
@@ -66,11 +66,11 @@ final class Face {
         } else {
             rows(right, "Нажми", "и открой", "доступ");
         }
-        if (strip > 0) shizuku(new RectF(0, bottom, width, height), shizuku);
+        if (strip > 0) stopped(new RectF(0, bottom, width, height));
         return page;
     }
 
-    private void today(RectF box, Traffic.Report traffic, LocalTime at) {
+    private void today(RectF box, Traffic.Report traffic, ShizukuState shizuku) {
         fill.setColor(look.color("role.today"));
         canvas.drawRect(box, fill);
         int color = look.color("role.ink-on-today");
@@ -85,11 +85,15 @@ final class Face {
         float digits = Math.min((unit - small - size("gap") * 0.9f - top) / 0.72f, room);
         text(said[0], box.left + pad, unit - small - size("gap") * 0.9f, room, digits, 800, color, false);
         text(said[1], box.left + pad, unit, room * 0.4f, small, 700, color, false);
-        text(at.format(DateTimeFormatter.ofPattern("HH:mm")), box.right - pad, unit, room * 0.5f, small, 500, color, true);
+        if (shizuku != ShizukuState.RUNNING) return;
+        float words = small * 0.8f;
+        text("Shizuku", box.right - pad, unit, room * 0.55f, words, 600, color, true);
+        fill.setColor(color);
+        canvas.drawCircle(box.right - pad - ink.measureText("Shizuku") - words * 0.5f, unit - words * 0.33f, words * 0.24f, fill);
     }
 
     private void week(RectF box, Traffic.Report traffic) {
-        float small = size("small") * 0.8f;
+        float small = size("small");
         float floor = box.bottom - small * 1.35f;
         long most = 1;
         for (int i = 0; i < Traffic.DAYS; i++) most = Math.max(most, traffic.mobile()[i] + traffic.wifi()[i]);
@@ -115,8 +119,8 @@ final class Face {
 
     private void month(RectF box, Traffic.Report traffic) {
         String name = traffic.today().format(DateTimeFormatter.ofPattern("LLLL", RUSSIAN));
-        pair(box, box.top + size("row") * 0.95f, "моб.", name, traffic.monthMobile(), "role.mobile");
-        pair(box, box.bottom - size("row") * 0.15f, "Wi-Fi", name, traffic.monthWifi(), "role.wifi");
+        // Only what costs money. Its square is the colour of its bars: the rest of a bar is Wi-Fi.
+        pair(box, box.bottom - size("row") * 0.15f, "моб.", name, traffic.monthMobile(), "role.mobile");
     }
 
     // A square of the colour of its bars, what it is, and how much of it there was since the first of the month.
@@ -132,29 +136,23 @@ final class Face {
         text(said[0] + " " + said[1], box.right, line, (box.right - from) * 0.4f, row, 800, look.color("role.ink"), true);
     }
 
-    private void shizuku(RectF box, ShizukuState state) {
-        boolean stopped = state == ShizukuState.STOPPED;
-        fill.setColor(look.color(stopped ? "role.alarm" : "role.ground"));
+    private void stopped(RectF box) {
+        fill.setColor(look.color("role.alarm"));
         canvas.drawRect(box, fill);
-        fill.setColor(look.color(stopped ? "role.ground" : "role.line"));
-        canvas.drawRect(box.left, box.top, box.right, box.top + (stopped ? 3 : 1) * dp, fill);
-        int color = look.color(stopped ? "role.ink-on-alarm" : "role.ink");
+        fill.setColor(look.color("role.ground"));
+        canvas.drawRect(box.left, box.top, box.right, box.top + 3 * dp, fill);
+        int color = look.color("role.ink-on-alarm");
         float pad = size("pad");
         float middle = box.centerY() + dp;
         float mark = size("small") * 0.6f;
         fill.setColor(color);
-        if (stopped) {
-            // Two bars, as a pause: it is told by the shape and not by the colour alone.
-            canvas.drawRect(pad, middle - mark * 0.6f, pad + mark * 0.38f, middle + mark * 0.6f, fill);
-            canvas.drawRect(pad + mark * 0.75f, middle - mark * 0.6f, pad + mark * 1.13f, middle + mark * 0.6f, fill);
-        } else {
-            canvas.drawCircle(pad + mark * 0.55f, middle, mark * 0.55f, fill);
-        }
+        // Two bars, as a pause: it is told by the shape and not by the colour alone.
+        canvas.drawRect(pad, middle - mark * 0.6f, pad + mark * 0.38f, middle + mark * 0.6f, fill);
+        canvas.drawRect(pad + mark * 0.75f, middle - mark * 0.6f, pad + mark * 1.13f, middle + mark * 0.6f, fill);
         float from = pad + mark + size("gap") * 1.2f;
         float room = box.right - pad - from;
-        float height = size("row") * 0.95f;
-        String words = stopped ? fitting(room, height, 600, "Shizuku стоит. Нажми, чтобы открыть", "Shizuku стоит. Нажми", "Shizuku стоит") : "Shizuku работает";
-        text(words, from, middle + size("row") * 0.33f, room, height, 600, color, false);
+        float height = size("row") * 0.9f;
+        text(fitting(room, height, 600, "Shizuku стоит. Открыть", "Shizuku стоит"), from, middle + height * 0.35f, room, height, 600, color, false);
     }
 
     // The button of the owner: words in rows, large, from the left.

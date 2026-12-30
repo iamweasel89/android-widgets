@@ -26,7 +26,7 @@
     "pad": { "$value": { "value": 14, "unit": "px" } },
     "gap": { "$value": { "value": 8, "unit": "px" } },
     "strip": { "$value": { "value": 38, "unit": "px" } },
-    "small": { "$value": { "value": 15, "unit": "px" } },
-    "row": { "$value": { "value": 19, "unit": "px" } }
+    "small": { "$value": { "value": 17, "unit": "px" } },
+    "row": { "$value": { "value": 23, "unit": "px" } }
   }
 }

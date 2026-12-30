@@ -11,7 +11,6 @@ import android.util.Log;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneId;
 
 /** The widget: drawn anew every half an hour, at a touch, and when its size changes. Between that nothing of it runs. */
@@ -44,7 +43,7 @@ public final class TrafficWidget extends AppWidgetProvider {
                 ShizukuState shizuku = ShizukuState.now(context);
                 for (int id : ids) manager.updateAppWidget(id, view(context, manager.getAppWidgetOptions(id), traffic, shizuku));
             } catch (RuntimeException error) {
-                // The picture that was there stays, with its old time on it.
+                // The picture that was there stays.
                 Log.e("TrafficWidget", "Not drawn", error);
             } finally {
                 result.finish();
@@ -58,7 +57,7 @@ public final class TrafficWidget extends AppWidgetProvider {
         int width = Math.max(180, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320));
         int height = Math.max(100, options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 170));
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        views.setImageViewBitmap(R.id.face, new Face(Look.of(context), density).draw(Math.round(width * density), Math.round(height * density), traffic, shizuku, LocalTime.now()));
+        views.setImageViewBitmap(R.id.face, new Face(Look.of(context), density).draw(Math.round(width * density), Math.round(height * density), traffic, shizuku));
         views.setContentDescription(R.id.face, describe(traffic, shizuku));
 
         PendingIntent again = traffic.access()

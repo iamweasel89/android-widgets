@@ -27,7 +27,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 
 /** The words, the look, and the face itself: it is drawn into build/faces to be looked at. */
@@ -110,7 +109,7 @@ public class WidgetTest {
 
     private void face(String name, int width, int height, Traffic.Report traffic, ShizukuState shizuku) throws Exception {
         float density = 2.5f;
-        Bitmap page = new Face(Look.of(context), density).draw(Math.round(width * density), Math.round(height * density), traffic, shizuku, LocalTime.of(3, 54));
+        Bitmap page = new Face(Look.of(context), density).draw(Math.round(width * density), Math.round(height * density), traffic, shizuku);
         assertEquals("the panel of today", Color.YELLOW, page.getPixel(12, page.getHeight() / 2));
         File folder = new File("build/faces");
         folder.mkdirs();
