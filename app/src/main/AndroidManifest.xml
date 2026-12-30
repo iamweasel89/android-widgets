@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permission for the internet: what the widget counts cannot leave the phone. -->
+<!-- The internet is for one thing: the button "Обновить программу" asks GitHub for a new version. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -7,6 +7,10 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
@@ -37,6 +41,14 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/traffic_widget" />
+        </receiver>
+
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
         </receiver>
 
         <!-- Shizuku tells through it that it is alive. The program asks it for no rights. -->

@@ -2,6 +2,9 @@ plugins {
     id 'com.android.application' version '9.5.3'
 }
 
+// Given by the build on GitHub: the number of the build, the key, and where the releases are.
+def given = { name, other = '' -> System.getenv(name) ?: other }
+
 android {
     namespace = 'io.github.iamweasel89.widgets'
     compileSdk = 36
@@ -10,8 +13,28 @@ android {
         applicationId = 'io.github.iamweasel89.widgets'
         minSdk = 31
         targetSdk = 35
-        versionCode = 1
-        versionName = '0.1'
+        versionCode = given('BUILD_NUMBER', '1') as int
+        versionName = file('../VERSION').text.trim()
+        buildConfigField 'String', 'UPDATE_FROM', "\"${given('UPDATE_FROM')}\""
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    signingConfigs {
+        release {
+            if (given('KEYSTORE_FILE')) {
+                storeFile = file(given('KEYSTORE_FILE'))
+                storeType = 'PKCS12'
+                storePassword = given('KEYSTORE_PASSWORD')
+                keyAlias = 'widgets'
+                keyPassword = given('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = given('KEYSTORE_FILE') ? signingConfigs.release : null
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -19,7 +42,7 @@ android {
     }
     testOptions {
         unitTests.includeAndroidResources = true
-        unitTests.all { testLogging { exceptionFormat = "full"; events "failed" } }
+        unitTests.all { testLogging { exceptionFormat = 'full'; events 'failed' } }
     }
 }
 

@@ -12,10 +12,12 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** One page with two steps: allow the count, put the widget on the screen. */
+/** One page: allow the count, put the widget on the screen, take a new version. */
 public final class MainActivity extends Activity {
     private TextView told;
     private Button allow;
+    private TextView version;
+    private volatile boolean updating;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -30,6 +32,12 @@ public final class MainActivity extends Activity {
         page.addView(told);
         allow = button(page, "Открыть доступ к счёту", () -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getPackageName()))));
         button(page, "Поставить виджет на экран", () -> getSystemService(AppWidgetManager.class).requestPinAppWidget(new ComponentName(this, TrafficWidget.class), null, null));
+        version = new TextView(this);
+        version.setTextSize(16);
+        version.setPadding(0, pad, 0, 0);
+        version.setText("Версия " + Updater.installedName(this));
+        page.addView(version);
+        if (Updater.possible()) button(page, "Обновить программу", this::update);
         setContentView(page);
     }
 
@@ -37,10 +45,27 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         boolean allowed = Traffic.allowed(this);
-        told.setText(allowed ? "Доступ к счёту трафика есть. Считает сам телефон, наружу программа ничего не отправляет: доступа в интернет у неё нет."
-                : "Чтобы видеть трафик, разреши доступ к истории использования. Наружу программа ничего не отправляет: доступа в интернет у неё нет.");
+        told.setText(allowed ? "Доступ к счёту трафика есть. Считает сам телефон, наружу программа ничего не отправляет."
+                : "Чтобы видеть трафик, разреши доступ к истории использования. Наружу программа ничего не отправляет.");
         allow.setEnabled(!allowed);
         TrafficWidget.refreshAll(this);
+    }
+
+    private void update() {
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            version.setText("Разреши этой программе ставить обновления, вернись и нажми ещё раз");
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        if (updating) return;
+        updating = true;
+        new Thread(() -> {
+            try {
+                Updater.run(getApplicationContext(), words -> runOnUiThread(() -> version.setText(words)));
+            } finally {
+                updating = false;
+            }
+        }, "update").start();
     }
 
     private Button button(LinearLayout page, String words, Runnable act) {

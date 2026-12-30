@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -20,7 +20,25 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
-      - run: gradle --no-daemon testDebugUnitTest assembleDebug
+      - name: The key, for as long as the build runs
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+      - name: Tests and the program
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BUILD_NUMBER: ${{ github.run_number }}
+          UPDATE_FROM: https://github.com/${{ github.repository }}/releases/latest/download/
+        run: gradle --no-daemon testDebugUnitTest assembleRelease
+      - name: Whose signature it is
+        run: $(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk | grep SHA-256
+      - name: What the phone asks for
+        run: |
+          mkdir release
+          cp app/build/outputs/apk/release/app-release.apk release/app.apk
+          printf '{"version":%s,"name":"%s","bytes":%s,"sha256":"%s"}\n' "$GITHUB_RUN_NUMBER" "$(tr -d '\n' < VERSION)" "$(stat -c %s release/app.apk)" "$(sha256sum release/app.apk | cut -d' ' -f1)" > release/latest.json
+          cat release/latest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -28,5 +46,10 @@ jobs:
           path: app/build/faces
       - uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: release
+          path: release
+      - name: The release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "build-$GITHUB_RUN_NUMBER" --latest --title "$(cat VERSION), сборка $GITHUB_RUN_NUMBER" --notes "$(git log -1 --format=%s)" release/app.apk release/latest.json
