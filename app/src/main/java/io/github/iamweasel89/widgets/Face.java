@@ -13,7 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Draws the widget: today large on the left, seven days and the mobile month on the right; Shizuku takes a line of its own only
+ * Draws the widget: today large on the left, seven days and the month on the right, mobile and Wi-Fi apart; Shizuku takes a line of its own only
  * when it has stopped. Words that have no room get
  * narrower letters, then a shorter wording written beforehand; they are never cut. Colours and sizes come from the look.
  */
@@ -57,7 +57,7 @@ final class Face {
         today(new RectF(0, 0, left, bottom), traffic, shizuku);
         RectF right = new RectF(left + size("pad"), size("pad") * 0.8f, width - size("pad"), bottom - size("pad") * 0.6f);
         if (traffic.access()) {
-            float rows = size("row") * 1.2f;
+            float rows = size("row") * 2.3f;
             RectF days = new RectF(right.left, right.top, right.right, right.bottom - rows - size("gap"));
             boolean seen = days.height() >= LOWEST_WEEK * dp;
             if (seen) week(days, traffic);
@@ -119,8 +119,9 @@ final class Face {
 
     private void month(RectF box, Traffic.Report traffic) {
         String name = traffic.today().format(DateTimeFormatter.ofPattern("LLLL", RUSSIAN));
-        // Only what costs money. Its square is the colour of its bars: the rest of a bar is Wi-Fi.
-        pair(box, box.bottom - size("row") * 0.15f, "моб.", name, traffic.monthMobile(), "role.mobile");
+        // The squares have the colours of the bars, so the two rows are their legend too.
+        pair(box, box.top + size("row") * 0.95f, "моб.", name, traffic.monthMobile(), "role.mobile");
+        pair(box, box.bottom - size("row") * 0.15f, "Wi-Fi", name, traffic.monthWifi(), "role.wifi");
     }
 
     // A square of the colour of its bars, what it is, and how much of it there was since the first of the month.
