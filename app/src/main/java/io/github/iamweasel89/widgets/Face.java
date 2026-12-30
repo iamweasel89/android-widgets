@@ -15,7 +15,7 @@ import java.util.Locale;
 
 /**
  * Draws the widget: today large on the left, seven days and the month on the right, Shizuku below. Words that have no room get
- * narrower letters; they are never cut. Colours and sizes come from the look.
+ * narrower letters, then a shorter wording written beforehand; they are never cut. Colours and sizes come from the look.
  */
 final class Face {
     private static final String FONT = "/system/fonts/RobotoFlex-Regular.ttf";
@@ -23,6 +23,10 @@ final class Face {
     private static final String[] DAY = {"пн", "вт", "ср", "чт", "пт", "сб", "вс"};
     private static final int WIDEST = 100;
     private static final int NARROWEST = 25;
+    // Down to here letters may be narrowed before a shorter wording is taken.
+    private static final int STILL_FINE = 75;
+    // Lower than this the seven days say nothing.
+    private static final float LOWEST_WEEK = 44;
 
     private final Look look;
     private final float dp;
@@ -54,8 +58,11 @@ final class Face {
         RectF right = new RectF(left + size("pad"), size("pad") * 0.8f, width - size("pad"), bottom - size("pad") * 0.6f);
         if (traffic.access()) {
             float rows = size("row") * 2.5f;
-            week(new RectF(right.left, right.top, right.right, right.bottom - rows - size("gap")), traffic);
-            month(new RectF(right.left, right.bottom - rows, right.right, right.bottom), traffic);
+            RectF days = new RectF(right.left, right.top, right.right, right.bottom - rows - size("gap"));
+            boolean seen = days.height() >= LOWEST_WEEK * dp;
+            if (seen) week(days, traffic);
+            float top = seen ? right.bottom - rows : right.centerY() - rows / 2;
+            month(new RectF(right.left, top, right.right, top + rows), traffic);
         } else {
             rows(right, "Нажми", "и открой", "доступ");
         }
@@ -74,9 +81,9 @@ final class Face {
         String[] said = traffic.access() ? Traffic.say(traffic.todayAll()) : new String[] {"—", ""};
         // The number takes all that is left between the word above and the unit below.
         float unit = box.bottom - pad * 0.8f;
-        float top = box.top + pad * 0.7f + small + size("gap") * 0.7f;
-        float digits = Math.min((unit - small - size("gap") * 0.7f - top) / 0.72f, room);
-        text(said[0], box.left + pad, top + digits * 0.72f, room, digits, 800, color, false);
+        float top = box.top + pad * 0.7f + small + size("gap") * 1.2f;
+        float digits = Math.min((unit - small - size("gap") * 0.9f - top) / 0.72f, room);
+        text(said[0], box.left + pad, unit - small - size("gap") * 0.9f, room, digits, 800, color, false);
         text(said[1], box.left + pad, unit, room * 0.4f, small, 700, color, false);
         text(at.format(DateTimeFormatter.ofPattern("HH:mm")), box.right - pad, unit, room * 0.5f, small, 500, color, true);
     }
@@ -120,7 +127,8 @@ final class Face {
         canvas.drawRect(box.left, line - square, box.left + square, line, fill);
         float from = box.left + square + size("gap");
         String[] said = Traffic.say(bytes);
-        text(what + ", " + month, from, line, (box.right - from) * 0.56f, row * 0.85f, 500, look.color("role.ink"), false);
+        float words = (box.right - from) * 0.56f;
+        text(fitting(words, row * 0.85f, 500, what + ", " + month, what), from, line, words, row * 0.85f, 500, look.color("role.ink"), false);
         text(said[0] + " " + said[1], box.right, line, (box.right - from) * 0.4f, row, 800, look.color("role.ink"), true);
     }
 
@@ -143,14 +151,24 @@ final class Face {
             canvas.drawCircle(pad + mark * 0.55f, middle, mark * 0.55f, fill);
         }
         float from = pad + mark + size("gap") * 1.2f;
-        String words = stopped ? "Shizuku стоит. Нажми, чтобы открыть" : "Shizuku работает";
-        text(words, from, middle + size("row") * 0.33f, box.right - pad - from, size("row") * 0.95f, 600, color, false);
+        float room = box.right - pad - from;
+        float height = size("row") * 0.95f;
+        String words = stopped ? fitting(room, height, 600, "Shizuku стоит. Нажми, чтобы открыть", "Shizuku стоит. Нажми", "Shizuku стоит") : "Shizuku работает";
+        text(words, from, middle + size("row") * 0.33f, room, height, 600, color, false);
     }
 
     // The button of the owner: words in rows, large, from the left.
     private void rows(RectF box, String... words) {
         float line = box.height() / words.length;
         for (int i = 0; i < words.length; i++) text(words[i], box.left, box.top + line * (i + 0.8f), box.width(), line * 0.85f, 650, look.color("role.ink"), false);
+    }
+
+    /** The first wording that has room without letters too narrow; the last one when none has. */
+    private String fitting(float room, float height, int weight, String... wordings) {
+        ink.setTextSize(height);
+        ink.setFontVariationSettings("'wdth' " + STILL_FINE + ", 'wght' " + weight);
+        for (String words : wordings) if (ink.measureText(words) <= room) return words;
+        return wordings[wordings.length - 1];
     }
 
     private void text(String words, float x, float line, float room, float height, int weight, int color, Boolean fromRight) {
