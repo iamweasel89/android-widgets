@@ -23,7 +23,11 @@ jobs:
       - name: The key, for as long as the build runs
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
-        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        # keytool says whether the key opens, before a minute of building.
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          keytool -list -keystore "$RUNNER_TEMP/release.p12" -storepass:env KEYSTORE_PASSWORD | grep -i widgets
       - name: Tests and the program
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.p12
