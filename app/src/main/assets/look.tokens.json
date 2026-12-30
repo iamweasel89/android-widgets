@@ -1,0 +1,32 @@
+{
+  "$description": "How the widget looks. Design Tokens 2025.10. raw: what there is, role: what for, size: in dp. A file of the same name in the folder of the program on the phone wins over this one.",
+  "raw": {
+    "$type": "color",
+    "yellow": { "$value": { "colorSpace": "srgb", "components": [1, 1, 0], "hex": "#ffff00" } },
+    "half": { "$value": { "colorSpace": "srgb", "components": [0.553, 0.553, 0.051], "hex": "#8d8d0d" } },
+    "third": { "$value": { "colorSpace": "srgb", "components": [0.325, 0.325, 0.078], "hex": "#535314" } },
+    "graphite": { "$value": { "colorSpace": "srgb", "components": [0.102, 0.102, 0.102], "hex": "#1a1a1a" } }
+  },
+  "role": {
+    "$type": "color",
+    "ground": { "$value": "{raw.graphite}" },
+    "ink": { "$value": "{raw.yellow}" },
+    "quiet": { "$value": "{raw.half}" },
+    "line": { "$value": "{raw.third}" },
+    "today": { "$value": "{raw.yellow}" },
+    "ink-on-today": { "$value": "{raw.graphite}" },
+    "mobile": { "$value": "{raw.yellow}" },
+    "wifi": { "$value": "{raw.half}" },
+    "alarm": { "$value": "{raw.yellow}" },
+    "ink-on-alarm": { "$value": "{raw.graphite}" }
+  },
+  "size": {
+    "$type": "dimension",
+    "corner": { "$value": { "value": 20, "unit": "px" } },
+    "pad": { "$value": { "value": 14, "unit": "px" } },
+    "gap": { "$value": { "value": 8, "unit": "px" } },
+    "strip": { "$value": { "value": 38, "unit": "px" } },
+    "small": { "$value": { "value": 15, "unit": "px" } },
+    "row": { "$value": { "value": 19, "unit": "px" } }
+  }
+}
