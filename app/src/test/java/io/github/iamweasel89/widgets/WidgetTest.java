@@ -19,6 +19,7 @@ import org.robolectric.annotation.GraphicsMode;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -52,13 +53,13 @@ public class WidgetTest {
     public void theLookOnThePhoneWinsAndASpoiledOneDoesNoHarm() throws Exception {
         assertEquals(Color.YELLOW, Look.of(context).color("role.today"));
         File own = new File(context.getExternalFilesDir(null), Look.FILE);
-        Files.writeString(own.toPath(), "{\"raw\":{\"red\":{\"$value\":{\"hex\":\"#ff0000\"}}},\"role\":{\"today\":{\"$value\":\"{raw.red}\"},\"ink\":{\"$value\":\"{role.ink}\"},\"line\":{\"$value\":{\"hex\":\"beige?\"}}},\"size\":{\"pad\":{\"$value\":{\"value\":9000}}}}");
+        Files.write(own.toPath(), "{\"raw\":{\"red\":{\"$value\":{\"hex\":\"#ff0000\"}}},\"role\":{\"today\":{\"$value\":\"{raw.red}\"},\"ink\":{\"$value\":\"{role.ink}\"},\"line\":{\"$value\":{\"hex\":\"beige?\"}}},\"size\":{\"pad\":{\"$value\":{\"value\":9000}}}}".getBytes(StandardCharsets.UTF_8));
         Look look = Look.of(context);
         assertEquals(Color.RED, look.color("role.today"));
         assertEquals("a circle", Color.YELLOW, look.color("role.ink"));
         assertEquals("no colour", Color.parseColor("#535314"), look.color("role.line"));
         assertEquals("too large", 14, look.size("size.pad"), 0);
-        Files.writeString(own.toPath(), "{\"raw\":");
+        Files.write(own.toPath(), "{\"raw\":".getBytes(StandardCharsets.UTF_8));
         assertEquals(Color.YELLOW, Look.of(context).color("role.today"));
     }
 
