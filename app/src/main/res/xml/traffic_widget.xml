@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Half an hour is the shortest period Android allows; a touch refreshes at once. -->
+<!-- The widget draws itself by its own clock, which does not wake the phone. This one does, so it is only a safety net: once a day. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_about"
     android:initialLayout="@layout/widget"
@@ -10,5 +10,5 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="86400000"
     android:widgetCategory="home_screen" />

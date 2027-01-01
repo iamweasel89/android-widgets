@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Виджеты</string>
     <string name="widget_name">Трафик и Shizuku</string>
-    <string name="widget_about">Сколько ушло сегодня и за месяц, работает ли Shizuku</string>
+    <string name="widget_about">Сколько ушло только что, сегодня и за месяц, работает ли Shizuku</string>
 </resources>

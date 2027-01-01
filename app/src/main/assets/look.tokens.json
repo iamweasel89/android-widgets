@@ -5,6 +5,7 @@
     "yellow": { "$value": { "colorSpace": "srgb", "components": [1, 1, 0], "hex": "#ffff00" } },
     "half": { "$value": { "colorSpace": "srgb", "components": [0.553, 0.553, 0.051], "hex": "#8d8d0d" } },
     "third": { "$value": { "colorSpace": "srgb", "components": [0.325, 0.325, 0.078], "hex": "#535314" } },
+    "straw": { "$value": { "colorSpace": "srgb", "components": [0.839, 0.839, 0], "hex": "#d6d600" } },
     "graphite": { "$value": { "colorSpace": "srgb", "components": [0.102, 0.102, 0.102], "hex": "#1a1a1a" } }
   },
   "role": {
@@ -15,6 +16,8 @@
     "line": { "$value": "{raw.third}" },
     "today": { "$value": "{raw.yellow}" },
     "ink-on-today": { "$value": "{raw.graphite}" },
+    "quiet-on-today": { "$value": "{raw.third}" },
+    "track-on-today": { "$value": "{raw.straw}" },
     "mobile": { "$value": "{raw.yellow}" },
     "wifi": { "$value": "{raw.half}" },
     "alarm": { "$value": "{raw.yellow}" },
@@ -26,7 +29,10 @@
     "pad": { "$value": { "value": 14, "unit": "px" } },
     "gap": { "$value": { "value": 8, "unit": "px" } },
     "strip": { "$value": { "value": 38, "unit": "px" } },
+    "number": { "$value": { "value": 44, "unit": "px" } },
     "small": { "$value": { "value": 17, "unit": "px" } },
+    "tiny": { "$value": { "value": 14, "unit": "px" } },
+    "bar": { "$value": { "value": 5, "unit": "px" } },
     "row": { "$value": { "value": 23, "unit": "px" } }
   }
 }

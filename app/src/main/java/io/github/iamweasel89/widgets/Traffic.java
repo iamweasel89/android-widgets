@@ -69,4 +69,11 @@ public final class Traffic {
         double giga = bytes / 1e9;
         return new String[] {String.format(Locale.ROOT, giga < 9.995 ? "%.2f" : giga < 99.95 ? "%.1f" : "%.0f", giga).replace('.', ','), "ГБ"};
     }
+
+    /** The same for the last minutes, where tenths of a megabyte matter: next to nothing is not told as nothing. */
+    static String[] sayLittle(long bytes) {
+        double mega = bytes / 1e6;
+        if (bytes <= 0 || mega >= 9.95) return say(Math.max(0, bytes));
+        return new String[] {mega < 0.05 ? "<0,1" : String.format(Locale.ROOT, "%.1f", mega).replace('.', ','), "МБ"};
+    }
 }
