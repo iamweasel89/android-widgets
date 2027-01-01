@@ -130,7 +130,7 @@ public class WidgetTest {
         new TrafficWidget().onReceive(context, new android.content.Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, new int[] {1}));
         ShadowAlarmManager.ScheduledAlarm alarm = Shadows.shadowOf(context.getSystemService(AlarmManager.class)).peekNextScheduledAlarm();
         assertEquals(AlarmManager.ELAPSED_REALTIME, alarm.getType());
-        assertEquals(Recent.FIVE_MINUTES, alarm.getIntervalMillis());
+        assertEquals(Recent.FIVE_MINUTES, alarm.getIntervalMs());
         JobInfo job = LiveJob.job(context, true);
         assertTrue(job.isExpedited());
         assertFalse(LiveJob.job(context, false).isExpedited());
