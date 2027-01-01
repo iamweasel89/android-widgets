@@ -36,7 +36,7 @@ final class Face {
     private static final float ROOMY = 270;
     // A lower line of the table is not read on the go: rather fewer lines.
     private static final float LOWEST_LINE = 20;
-    private static final float HIGHEST_LINE = 34;
+    private static final float HIGHEST_LINE = 54;
 
     private final Look look;
     private final float dp;
@@ -110,7 +110,7 @@ final class Face {
         text("сегодня", from, line, room * 0.48f, small, 600, color, false);
         text(time(recent), to, line, room * 0.48f, small, 600, color, true);
         String[] said = traffic.access() ? Traffic.say(traffic.todayAll()) : new String[] {"—", ""};
-        float digits = Math.min(size("number"), box.height() * 0.3f);
+        float digits = Math.min(size("number"), box.height() * 0.22f);
         line += size("gap") * 0.9f + digits * 0.72f;
         text(said[0], from, line, room * 0.5f, digits, 800, color, false);
         text(said[1], from + ink.measureText(said[0]) + size("gap") * 0.6f, line, room * 0.16f, small, 700, color, false);
@@ -156,21 +156,22 @@ final class Face {
     private void table(RectF box, Recent.View recent, Line month, Inks inks) {
         boolean awake = recent.live() != null;
         Line live = !awake ? new Line("30 с", null, null, "коснись") : Line.of(Math.max(1, Math.round(recent.live().length() / 1000f)) + " с", recent.live());
-        Line minutes = Line.of("5 мин", recent.minutes());
-        Line hour = Line.of("1 час", recent.hour());
-        Line hours = Line.of("6 час", recent.hours());
+        boolean narrow = month != null;
+        Line minutes = Line.of(narrow ? "5 м" : "5 мин", recent.minutes());
+        Line hour = Line.of("час", recent.hour());
+        Line hours = Line.of("6 ч", recent.hours());
         List<Line> lines = new ArrayList<>(List.of(live, minutes, hour, hours));
-        if (month != null) lines.add(month);
+        if (narrow) lines.add(month);
         // What goes first when there is no room.
         List<Line> spare = new ArrayList<>(awake ? List.of(hours, hour, live) : List.of(live, hours, hour));
         float head = size("tiny");
         while (!spare.isEmpty() && (box.height() - head) / lines.size() < LOWEST_LINE * dp) lines.remove(spare.remove(0));
 
         float high = Math.min((box.height() - head) / lines.size(), HIGHEST_LINE * dp);
-        float letters = Math.min(size("small") * 1.1f, high * 0.66f);
-        float gap = size("gap");
-        float names = box.width() * 0.25f;
+        float gap = narrow ? size("gap") * 0.7f : size("gap");
+        float names = box.width() * (narrow ? 0.22f : 0.25f);
         float cell = (box.width() - names - gap) / 2;
+        float letters = Math.min(Math.max(size("small") * 1.1f, cell * 0.34f), high * 0.66f);
         float mobile = box.left + names;
         float wifi = mobile + cell + gap;
         text("моб.", mobile, box.top + head * 0.7f, cell, head, 600, inks.ink, false);
@@ -193,8 +194,9 @@ final class Face {
     // The number with its unit, and under it the bar: every mark on it is ten times more, from 100 KB at the left to 10 GB at the right.
     private void amount(float from, float line, float room, float high, float letters, Recent.Amount amount, Inks inks, int color) {
         String[] said = Traffic.sayLittle(amount.bytes());
-        text((amount.sure() ? "" : "≈") + said[0], from, line, room * 0.66f, letters, 800, inks.ink, false);
-        float unit = from + ink.measureText((amount.sure() ? "" : "≈") + said[0]) + letters * 0.15f;
+        String number = amount.sure() ? said[0] : "≈" + said[0].replace("<", "");
+        text(number, from, line, room * 0.66f, letters, 800, inks.ink, false);
+        float unit = from + ink.measureText(number) + letters * 0.15f;
         text(said[1], unit, line, from + room - unit, letters * 0.72f, 600, inks.ink, false);
         float thick = Math.min(size("bar"), high * 0.18f);
         float top = line + high * 0.1f;
